@@ -8,8 +8,53 @@ import {
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import Constants from "expo-constants";
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
+import { Fragment, type ComponentProps } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity } from "react-native";
+
+type IoniconsName = Extract<
+  ComponentProps<typeof IconSymbol>,
+  { type: "Ionicons" }
+>["name"];
+
+type SettingsItem = {
+  title: string;
+  route: Href;
+  icon: IoniconsName;
+};
+
+const SETTINGS_ITEMS: SettingsItem[] = [
+  {
+    title: "ظاهر برنامه",
+    route: "/appearance",
+    icon: "color-palette-outline",
+  },
+  {
+    title: "دسته‌بندی‌ها",
+    route: "/categories",
+    icon: "pricetags-outline",
+  },
+  {
+    title: "یادآورها",
+    route: "/reminders",
+    icon: "notifications-outline",
+  },
+  {
+    title: "داده‌ها و پشتیبان",
+    route: "/data",
+    icon: "file-tray-full-outline",
+  },
+  {
+    title: "راهنما",
+    route: "/help",
+    icon: "book-outline",
+  },
+  {
+    title: "حریم خصوصی",
+    route: "/privacy",
+    icon: "shield-checkmark-outline",
+  },
+];
 
 export default function SettingsPage() {
   const colorScheme = useColorScheme();
@@ -26,188 +71,70 @@ export default function SettingsPage() {
           <Spacer height={20} />
 
           <Div style={styles.pageHeader}>
+            <Span type="title" style={styles.pageTitle}>
+              تنظیمات
+            </Span>
             <IconSymbol
               type="Ionicons"
               name="settings-outline"
               size={26}
               color={colors.tint}
             />
-            <Span type="title" style={styles.pageTitle}>
-              تنظیمات
-            </Span>
           </Div>
 
-          <Spacer height={30} />
+          <Spacer height={24} />
 
-          {/* Appearance: theme and category display order */}
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.navigate("/appearance")}
+          <Div
             style={[
-              styles.card,
-              styles.navigationCard,
+              styles.motherCard,
               { backgroundColor: colors.card, borderColor: colors.divider },
             ]}
           >
-            <IconSymbol
-              type="Ionicons"
-              name="color-palette-outline"
-              size={22}
-              color={colors.tint}
-            />
-            <Span type="defaultSemiBold" style={styles.cardTitle}>
-              ظاهر برنامه
-            </Span>
-            <IconSymbol
-              type="Ionicons"
-              name="chevron-back-outline"
-              size={20}
-              color={colors.muted}
-            />
-          </TouchableOpacity>
+            {SETTINGS_ITEMS.map((item, index) => (
+              <Fragment key={String(item.route)}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  activeOpacity={0.7}
+                  onPress={() => router.navigate(item.route)}
+                  style={styles.listItem}
+                >
+                  <Div style={styles.itemContent}>
+                    <Div
+                      style={[
+                        styles.itemIconContainer,
+                        { backgroundColor: colors.infoBackground },
+                      ]}
+                    >
+                      <IconSymbol
+                        type="Ionicons"
+                        name={item.icon}
+                        size={20}
+                        color={colors.tint}
+                      />
+                    </Div>
+                    <Span type="defaultSemiBold" style={styles.itemTitle}>
+                      {item.title}
+                    </Span>
+                  </Div>
+                  <IconSymbol
+                    type="Ionicons"
+                    name="chevron-back-outline"
+                    size={20}
+                    color={colors.muted}
+                  />
+                </TouchableOpacity>
 
-          <Spacer height={20} />
-
-          {/* Categories: spending categories, income reasons, destinations */}
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.navigate("/categories")}
-            style={[
-              styles.card,
-              styles.navigationCard,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
-            <IconSymbol
-              type="Ionicons"
-              name="pricetags-outline"
-              size={22}
-              color={colors.tint}
-            />
-            <Span type="defaultSemiBold" style={styles.cardTitle}>
-              دسته‌بندی‌ها
-            </Span>
-            <IconSymbol
-              type="Ionicons"
-              name="chevron-back-outline"
-              size={20}
-              color={colors.muted}
-            />
-          </TouchableOpacity>
-
-          <Spacer height={20} />
-
-          {/* Reminders: view and manage loan reminders */}
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.navigate("/reminders")}
-            style={[
-              styles.card,
-              styles.navigationCard,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
-            <IconSymbol
-              type="Ionicons"
-              name="notifications-outline"
-              size={22}
-              color={colors.tint}
-            />
-            <Span type="defaultSemiBold" style={styles.cardTitle}>
-              یادآورها
-            </Span>
-            <IconSymbol
-              type="Ionicons"
-              name="chevron-back-outline"
-              size={20}
-              color={colors.muted}
-            />
-          </TouchableOpacity>
-
-          <Spacer height={20} />
-
-          {/* Data: export, import, wipe */}
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.navigate("/data")}
-            style={[
-              styles.card,
-              styles.navigationCard,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
-            <IconSymbol
-              type="Ionicons"
-              name="file-tray-full-outline"
-              size={22}
-              color={colors.tint}
-            />
-            <Span type="defaultSemiBold" style={styles.cardTitle}>
-              داده‌ها و پشتیبان
-            </Span>
-            <IconSymbol
-              type="Ionicons"
-              name="chevron-back-outline"
-              size={20}
-              color={colors.muted}
-            />
-          </TouchableOpacity>
-
-          <Spacer height={20} />
-
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.navigate("/help")}
-            style={[
-              styles.card,
-              styles.navigationCard,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
-            <IconSymbol
-              type="Ionicons"
-              name="book-outline"
-              size={22}
-              color={colors.tint}
-            />
-            <Span type="defaultSemiBold" style={styles.cardTitle}>
-              راهنما
-            </Span>
-            <IconSymbol
-              type="Ionicons"
-              name="chevron-back-outline"
-              size={20}
-              color={colors.muted}
-            />
-          </TouchableOpacity>
-
-          <Spacer height={20} />
-
-          <TouchableOpacity
-            accessibilityRole="button"
-            onPress={() => router.navigate("/privacy")}
-            style={[
-              styles.card,
-              styles.navigationCard,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
-            <IconSymbol
-              type="Ionicons"
-              name="shield-checkmark-outline"
-              size={22}
-              color={colors.tint}
-            />
-            <Span type="defaultSemiBold" style={styles.cardTitle}>
-              حریم خصوصی
-            </Span>
-            <IconSymbol
-              type="Ionicons"
-              name="chevron-back-outline"
-              size={20}
-              color={colors.muted}
-            />
-          </TouchableOpacity>
+                {index < SETTINGS_ITEMS.length - 1 && (
+                  <Div
+                    style={[
+                      styles.separator,
+                      { backgroundColor: colors.divider },
+                    ]}
+                  />
+                )}
+              </Fragment>
+            ))}
+          </Div>
 
           <Spacer height={20} />
           <Span
@@ -242,23 +169,42 @@ const styles = StyleSheet.create({
   },
   pageTitle: {
     fontSize: 24,
-    alignSelf: "stretch",
     textAlign: "right",
   },
-  card: {
+  motherCard: {
     width: "100%",
     borderRadius: 20,
     borderWidth: 1,
-    padding: 20,
+    overflow: "hidden",
   },
-  navigationCard: {
+  listItem: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    columnGap: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
+  },
+  itemContent: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
     columnGap: 12,
   },
-  cardTitle: {
-    fontSize: 18,
+  itemIconContainer: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  itemTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    textAlign: "right",
+  },
+  separator: {
+    height: 1,
+    marginHorizontal: 18,
   },
   version: {
     alignSelf: "center",
