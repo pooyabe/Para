@@ -93,20 +93,16 @@ export default function RemindersSettingsPage() {
   const groups = useMemo(() => groupRemindersByLoan(reminders), [reminders]);
 
   const handleDeleteReminder = (reminder: LoanReminderWithLoan) => {
-    Alert.alert(
-      "حذف یادآور",
-      `یادآور «${reminder.loan_source}» حذف بشه؟`,
-      [
-        { text: "لغو", style: "cancel" },
-        {
-          text: "حذف",
-          style: "destructive",
-          onPress: () => {
-            removeReminder(reminder);
-          },
+    Alert.alert("حذف یادآور", `یادآور «${reminder.loan_source}» حذف بشه؟`, [
+      { text: "لغو", style: "cancel" },
+      {
+        text: "حذف",
+        style: "destructive",
+        onPress: () => {
+          removeReminder(reminder);
         },
-      ],
-    );
+      },
+    ]);
   };
 
   const handleOpenLoanReminders = (reminder: LoanReminderWithLoan) => {
@@ -143,7 +139,10 @@ export default function RemindersSettingsPage() {
             <Div
               style={[
                 styles.noticeCard,
-                { backgroundColor: colors.cardAlt, borderColor: colors.divider },
+                {
+                  backgroundColor: colors.cardAlt,
+                  borderColor: colors.divider,
+                },
               ]}
             >
               <Span
@@ -199,14 +198,18 @@ export default function RemindersSettingsPage() {
 
             <Span style={[styles.guideText, { color: colors.muted }]}>
               برای اینکه سررسید قسط‌ها یا زمان پس‌گرفتن طلب‌هات فراموش نشه،
-              می‌تونی برای هر وام یا طلب یک یادآور یک‌باره، هفتگی یا ماهانه بسازی
-              تا سر ساعت {REMINDER_TIME_LABEL} کاملاً آفلاین بهت یادآوری کنیم.
+              می‌تونی برای هر وام یا طلب یک یادآور یک‌باره، هفتگی یا ماهانه
+              بسازی تا سر ساعت {REMINDER_TIME_LABEL} کاملاً آفلاین بهت یادآوری
+              کنیم.
             </Span>
 
             <Div
               style={[
                 styles.guideTipBox,
-                { backgroundColor: colors.cardAlt, borderColor: colors.divider },
+                {
+                  backgroundColor: colors.cardAlt,
+                  borderColor: colors.divider,
+                },
               ]}
             >
               <IconSymbol
@@ -215,7 +218,10 @@ export default function RemindersSettingsPage() {
                 size={22}
                 color={colors.theOrange}
               />
-              <Span type="subtitle" style={[styles.guideTipText, { color: colors.text }]}>
+              <Span
+                type="subtitle"
+                style={[styles.guideTipText, { color: colors.text }]}
+              >
                 توی صفحه بده‌بستون، روی آیکون زنگ کنار هر وام یا طلب بزن و زمان
                 یادآور رو انتخاب کن.
               </Span>
@@ -290,7 +296,10 @@ export default function RemindersSettingsPage() {
                             {group.loanSource}
                           </Span>
                           {!group.loanIsSettled && (
-                            <Span type="subtitle" style={{ color: colors.muted }}>
+                            <Span
+                              type="subtitle"
+                              style={{ color: colors.muted }}
+                            >
                               مانده: {remaining.toLocaleString("fa-IR")} تومان
                             </Span>
                           )}
@@ -300,7 +309,9 @@ export default function RemindersSettingsPage() {
                           <TouchableOpacity
                             accessibilityRole="button"
                             accessibilityLabel={`مدیریت یادآورهای ${group.loanSource}`}
-                            onPress={() => handleOpenLoanReminders(firstReminder)}
+                            onPress={() =>
+                              handleOpenLoanReminders(firstReminder)
+                            }
                             style={[
                               styles.manageButton,
                               { borderColor: colors.tint },
@@ -312,7 +323,10 @@ export default function RemindersSettingsPage() {
                               size={16}
                               color={colors.tint}
                             />
-                            <Span type="subtitle" style={{ color: colors.tint }}>
+                            <Span
+                              type="subtitle"
+                              style={{ color: colors.tint }}
+                            >
                               افزودن
                             </Span>
                           </TouchableOpacity>
@@ -374,7 +388,10 @@ export default function RemindersSettingsPage() {
                                     </Span>
                                   )}
                                 </Div>
-                                <Span type="default" style={styles.reminderText}>
+                                <Span
+                                  type="default"
+                                  style={styles.reminderText}
+                                >
                                   {describeLoanReminder(reminder)}
                                 </Span>
                               </Div>
@@ -477,7 +494,7 @@ const styles = StyleSheet.create({
   guideText: {
     fontSize: 14,
     lineHeight: 24,
-    textAlign: "center",
+    textAlign: "justify",
   },
   guideTipBox: {
     width: "100%",
@@ -492,6 +509,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     lineHeight: 21,
+    textAlign: "justify",
   },
   guideButton: {
     marginTop: 4,
