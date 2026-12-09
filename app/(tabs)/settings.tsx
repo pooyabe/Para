@@ -1,26 +1,22 @@
+import { Div, IconSymbol, Mother, Spacer, Span } from "@/components/Elements";
 import {
-  Div,
-  IconSymbol,
-  Mother,
-  Spacer,
-  Span,
-} from "@/components/Elements";
+  SettingsCard,
+  SettingsCardDivider,
+  SettingsIconBadge,
+  SettingsPageHeader,
+  type SettingsIoniconsName,
+} from "@/components/pageParts/SettingsTemplate";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import Constants from "expo-constants";
 import { router, type Href } from "expo-router";
-import { Fragment, type ComponentProps } from "react";
+import { Fragment } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity } from "react-native";
-
-type IoniconsName = Extract<
-  ComponentProps<typeof IconSymbol>,
-  { type: "Ionicons" }
->["name"];
 
 type SettingsItem = {
   title: string;
   route: Href;
-  icon: IoniconsName;
+  icon: SettingsIoniconsName;
 };
 
 const SETTINGS_ITEMS: SettingsItem[] = [
@@ -50,7 +46,7 @@ const SETTINGS_ITEMS: SettingsItem[] = [
     icon: "book-outline",
   },
   {
-    title: "حریم خصوصی",
+    title: "امانت داری",
     route: "/privacy",
     icon: "shield-checkmark-outline",
   },
@@ -70,26 +66,11 @@ export default function SettingsPage() {
         <Div style={styles.container}>
           <Spacer height={20} />
 
-          <Div style={styles.pageHeader}>
-            <IconSymbol
-              type="Ionicons"
-              name="settings-outline"
-              size={26}
-              color={colors.tint}
-            />
-            <Span type="title" style={styles.pageTitle}>
-              تنظیمات
-            </Span>
-          </Div>
+          <SettingsPageHeader icon="settings-outline" title="تنظیمات" />
 
           <Spacer height={24} />
 
-          <Div
-            style={[
-              styles.motherCard,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
+          <SettingsCard>
             {SETTINGS_ITEMS.map((item, index) => (
               <Fragment key={String(item.route)}>
                 <TouchableOpacity
@@ -99,19 +80,7 @@ export default function SettingsPage() {
                   style={styles.listItem}
                 >
                   <Div style={styles.itemContent}>
-                    <Div
-                      style={[
-                        styles.itemIconContainer,
-                        { backgroundColor: colors.infoBackground },
-                      ]}
-                    >
-                      <IconSymbol
-                        type="Ionicons"
-                        name={item.icon}
-                        size={20}
-                        color={colors.tint}
-                      />
-                    </Div>
+                    <SettingsIconBadge icon={item.icon} />
                     <Span type="defaultSemiBold" style={styles.itemTitle}>
                       {item.title}
                     </Span>
@@ -124,17 +93,10 @@ export default function SettingsPage() {
                   />
                 </TouchableOpacity>
 
-                {index < SETTINGS_ITEMS.length - 1 && (
-                  <Div
-                    style={[
-                      styles.separator,
-                      { backgroundColor: colors.divider },
-                    ]}
-                  />
-                )}
+                {index < SETTINGS_ITEMS.length - 1 && <SettingsCardDivider />}
               </Fragment>
             ))}
-          </Div>
+          </SettingsCard>
 
           <Spacer height={20} />
           <Span
@@ -162,21 +124,6 @@ const styles = StyleSheet.create({
     flex: 1,
     direction: "rtl",
   },
-  pageHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    columnGap: 10,
-  },
-  pageTitle: {
-    fontSize: 24,
-    textAlign: "right",
-  },
-  motherCard: {
-    width: "100%",
-    borderRadius: 20,
-    borderWidth: 1,
-    overflow: "hidden",
-  },
   listItem: {
     flexDirection: "row",
     alignItems: "center",
@@ -190,21 +137,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     columnGap: 12,
   },
-  itemIconContainer: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   itemTitle: {
     flexShrink: 1,
     fontSize: 16,
     textAlign: "right",
-  },
-  separator: {
-    height: 1,
-    marginHorizontal: 18,
   },
   version: {
     alignSelf: "center",
