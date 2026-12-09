@@ -70,7 +70,10 @@ export default function HelpPage() {
           onPress={startInteractiveTour}
           style={[
             styles.interactiveCard,
-            { backgroundColor: colors.infoBackground, borderColor: colors.tint },
+            {
+              backgroundColor: colors.infoBackground,
+              borderColor: colors.tint,
+            },
           ]}
         >
           <IconSymbol
@@ -87,8 +90,7 @@ export default function HelpPage() {
               type="subtitle"
               style={[styles.interactiveSubtitle, { color: colors.muted }]}
             >
-              یه تور کوتاه روی تب‌ها و بخش‌های صفحه؛ هر وقت خواستی از نو
-              ببینش.
+              یه تور کوتاه روی تب‌ها و بخش‌های صفحه؛ هر وقت خواستی از نو ببینش.
             </Span>
           </Div>
           <IconSymbol
@@ -158,8 +160,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   interactiveText: { flex: 1, rowGap: 4 },
-  interactiveTitle: { textAlign: "right" },
-  interactiveSubtitle: { textAlign: "right", lineHeight: 20 },
+  interactiveSubtitle: { lineHeight: 20 },
   accordionHeader: {
     flexDirection: "row",
     alignItems: "center",
