@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   interactiveText: { flex: 1, rowGap: 4 },
-  interactiveSubtitle: { lineHeight: 20 },
+  interactiveSubtitle: { lineHeight: 20, textAlign: "justify" },
   accordionHeader: {
     flexDirection: "row",
     alignItems: "center",
