@@ -13,9 +13,10 @@ import { Colors } from "@/constants/Colors";
 import { useCategoryEditor } from "@/hooks/BackEnd/Pages/useCategoryEditor";
 import { type CategoryItem, type CategoryKind } from "@/hooks/DB";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -25,6 +26,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type CategorySection = {
   key: CategoryKind;
@@ -60,6 +62,7 @@ function formatCount(count: number): string {
 
 export default function CategoriesPage() {
   const colors = Colors[useColorScheme()];
+  const insets = useSafeAreaInsets();
 
   const {
     kind,
@@ -78,6 +81,9 @@ export default function CategoriesPage() {
   // مودال تغییر نام
   const [editTarget, setEditTarget] = useState<CategoryItem | null>(null);
   const [editTitle, setEditTitle] = useState("");
+  // ارتفاع کیبورد دستی دنبال می‌شود چون حالت edge-to-edge در اندروید باعث
+  // می‌شود پنجره مودال با باز شدن کیبورد کوچک نشود و کادر ویرایش زیر کیبورد بماند.
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   // مودال حذف
   const [deleteTarget, setDeleteTarget] = useState<CategoryItem | null>(null);
@@ -113,10 +119,36 @@ export default function CategoriesPage() {
   const canTransfer =
     (deleteTarget?.transactionCount ?? 0) > 0 && transferOptions.length > 0;
 
-  const closeEdit = () => {
+  const isEditOpen = editTarget !== null;
+  const keyboardInset = isEditOpen ? keyboardHeight : 0;
+
+  useEffect(() => {
+    if (!isEditOpen) return;
+
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSubscription = Keyboard.addListener(showEvent, (event) => {
+      setKeyboardHeight(event.endCoordinates.height);
+    });
+    const hideSubscription = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, [isEditOpen]);
+
+  const closeEdit = useCallback(() => {
+    Keyboard.dismiss();
+    setKeyboardHeight(0);
     setEditTarget(null);
     setEditTitle("");
-  };
+  }, []);
 
   const closeDelete = () => {
     setDeleteTarget(null);
@@ -124,6 +156,7 @@ export default function CategoriesPage() {
   };
 
   const openEdit = (item: CategoryItem) => {
+    setKeyboardHeight(0);
     setEditTarget(item);
     setEditTitle(item.title);
   };
@@ -388,13 +421,20 @@ export default function CategoriesPage() {
 
       {/* تغییر نام */}
       <Modal
-        visible={editTarget !== null}
+        visible={isEditOpen}
         transparent
         animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={closeEdit}
       >
         <KeyboardAvoidingView
-          style={styles.modalRoot}
+          style={[
+            styles.modalRoot,
+            Platform.OS === "android" && keyboardInset > 0
+              ? { paddingBottom: keyboardInset }
+              : null,
+          ]}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
           <Pressable
@@ -409,43 +449,51 @@ export default function CategoriesPage() {
               {
                 backgroundColor: colors.modalBackground,
                 borderColor: colors.divider,
+                paddingBottom:
+                  keyboardInset > 0 ? 16 : Math.max(24, insets.bottom + 12),
               },
             ]}
           >
-            <Span type="defaultBold" style={styles.sheetTitle}>
-              ویرایش نام {activeSection.itemLabel}
-            </Span>
-            <Span type="subtitle" style={[styles.sheetHint, { color: colors.muted }]}>
-              نام تازه روی {formatCount(editTarget?.transactionCount ?? 0)} این
-              مورد نمایش داده می‌شه.
-            </Span>
-
-            <Spacer height={16} />
-
-            <Input
-              label="نام جدید"
-              value={editTitle}
-              onChangeText={setEditTitle}
-              placeholder={editTarget?.title ?? ""}
-              autoFocus
-            />
-
-            <Spacer height={16} />
-
-            <SButton
-              text={saving ? "در حال ذخیره…" : "ذخیره نام"}
-              disabled={saving || editTitle.trim().length === 0}
-              onPress={confirmRename}
-              style={saving ? { opacity: 0.6 } : undefined}
-            />
-
-            <TouchableOpacity
-              onPress={closeEdit}
-              accessibilityRole="button"
-              style={styles.cancelButton}
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.sheetContent}
             >
-              <Span style={{ color: colors.muted }}>انصراف</Span>
-            </TouchableOpacity>
+              <Span type="defaultBold" style={styles.sheetTitle}>
+                ویرایش نام {activeSection.itemLabel}
+              </Span>
+              <Span type="subtitle" style={[styles.sheetHint, { color: colors.muted }]}>
+                نام تازه روی {formatCount(editTarget?.transactionCount ?? 0)} این
+                مورد نمایش داده می‌شه.
+              </Span>
+
+              <Spacer height={16} />
+
+              <Input
+                label="نام جدید"
+                value={editTitle}
+                onChangeText={setEditTitle}
+                placeholder={editTarget?.title ?? ""}
+                autoFocus
+              />
+
+              <Spacer height={16} />
+
+              <SButton
+                text={saving ? "در حال ذخیره…" : "ذخیره نام"}
+                disabled={saving || editTitle.trim().length === 0}
+                onPress={confirmRename}
+                style={saving ? { opacity: 0.6 } : undefined}
+              />
+
+              <TouchableOpacity
+                onPress={closeEdit}
+                accessibilityRole="button"
+                style={styles.cancelButton}
+              >
+                <Span style={{ color: colors.muted }}>انصراف</Span>
+              </TouchableOpacity>
+            </ScrollView>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -455,6 +503,8 @@ export default function CategoriesPage() {
         visible={deleteTarget !== null}
         transparent
         animationType="fade"
+        statusBarTranslucent
+        navigationBarTranslucent
         onRequestClose={closeDelete}
       >
         <View style={styles.modalRoot}>
@@ -470,6 +520,7 @@ export default function CategoriesPage() {
               {
                 backgroundColor: colors.modalBackground,
                 borderColor: colors.divider,
+                paddingBottom: Math.max(24, insets.bottom + 12),
               },
             ]}
           >

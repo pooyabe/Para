@@ -137,6 +137,35 @@ export default function SettingsPage() {
 
           <Spacer height={20} />
 
+          {/* Reminders: view and manage loan reminders */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={() => router.navigate("/reminders")}
+            style={[
+              styles.card,
+              styles.navigationCard,
+              { backgroundColor: colors.card, borderColor: colors.divider },
+            ]}
+          >
+            <IconSymbol
+              type="Ionicons"
+              name="notifications-outline"
+              size={22}
+              color={colors.tint}
+            />
+            <Span type="defaultSemiBold" style={styles.cardTitle}>
+              یادآورها
+            </Span>
+            <IconSymbol
+              type="Ionicons"
+              name="chevron-back-outline"
+              size={20}
+              color={colors.muted}
+            />
+          </TouchableOpacity>
+
+          <Spacer height={20} />
+
           {/* Data: export, import, wipe */}
           <TouchableOpacity
             accessibilityRole="button"
