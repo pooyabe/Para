@@ -1,7 +1,15 @@
-import { Div, IconSymbol, Mother, Span } from "@/components/Elements";
+import { Div, Mother, Spacer, Span } from "@/components/Elements";
+import {
+  SettingsCard,
+  SettingsCardDivider,
+  SettingsIconBadge,
+  SettingsPageHeader,
+} from "@/components/pageParts/SettingsTemplate";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
+import { Fragment } from "react";
 import { ScrollView, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const sections = [
   {
@@ -28,54 +36,46 @@ const sections = [
 
 export default function PrivacyPolicyPage() {
   const colors = Colors[useColorScheme()];
+  const insets = useSafeAreaInsets();
 
   return (
     <Mother style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(32, insets.bottom + 16) },
+        ]}
       >
-        <Div style={styles.hero}>
-          <Div style={[styles.iconFrame, { backgroundColor: colors.infoBackground }]}>
-            <IconSymbol
-              type="Ionicons"
-              name="shield-checkmark-outline"
-              size={42}
-              color={colors.tint}
-            />
-          </Div>
-          <Span type="title" style={styles.title}>
-            سیاست حفظ حریم خصوصی
-          </Span>
-          <Span type="subtitle" style={[styles.tagline, { color: colors.muted }]}>
-            پول و اطلاعاتت فقط مال خودته
-          </Span>
-        </Div>
+        <SettingsPageHeader
+          icon="shield-checkmark-outline"
+          title="سیاست حفظ حریم خصوصی"
+          subtitle="پول و اطلاعاتت فقط مال خودته"
+        />
 
-        {sections.map((section) => (
-          <Div
-            key={section.title}
-            style={[
-              styles.card,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
-            <Div style={styles.sectionHeading}>
-              <IconSymbol
-                type="Ionicons"
-                name={section.icon}
-                size={21}
-                color={colors.tint}
-              />
-              <Span type="defaultSemiBold" style={styles.sectionTitle}>
-                {section.title}
-              </Span>
-            </Div>
-            <Span style={[styles.body, { color: colors.text }]}>
-              {section.body}
-            </Span>
-          </Div>
-        ))}
+        <Spacer height={20} />
+
+        <SettingsCard>
+          {sections.map((section, index) => (
+            <Fragment key={section.title}>
+              <Div style={styles.section}>
+                <Div style={styles.sectionHeading}>
+                  <SettingsIconBadge icon={section.icon} />
+                  <Span type="defaultSemiBold" style={styles.sectionTitle}>
+                    {section.title}
+                  </Span>
+                </Div>
+                <Span style={[styles.body, { color: colors.text }]}>
+                  {section.body}
+                </Span>
+              </Div>
+
+              {index < sections.length - 1 && <SettingsCardDivider />}
+            </Fragment>
+          ))}
+        </SettingsCard>
+
+        <Spacer height={20} />
         <Span type="subtitle" style={[styles.signoff, { color: colors.muted }]}>
           حریم خصوصی، اصل کار پاراست.
         </Span>
@@ -86,21 +86,22 @@ export default function PrivacyPolicyPage() {
 
 const styles = StyleSheet.create({
   container: { direction: "rtl" },
-  content: { paddingTop: 12, paddingBottom: 32, rowGap: 16 },
-  hero: { alignItems: "center", paddingVertical: 12 },
-  iconFrame: {
-    width: 88,
-    height: 88,
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 14,
+  content: { paddingTop: 12 },
+  section: {
+    paddingVertical: 18,
+    paddingHorizontal: 18,
+    rowGap: 12,
   },
-  title: { fontSize: 23, textAlign: "center" },
-  tagline: { marginTop: 8, fontSize: 14 },
-  card: { borderWidth: 1, borderRadius: 20, padding: 18, rowGap: 12, paddingVertical: 30 },
-  sectionHeading: { flexDirection: "row", alignItems: "center", columnGap: 9 },
-  sectionTitle: { fontSize: 17, flex: 1 },
-  body: { textAlign: "justify", lineHeight: 30, fontSize: 15, marginTop: 10 },
-  signoff: { textAlign: "center", paddingTop: 4 },
+  sectionHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 12,
+  },
+  sectionTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    textAlign: "right",
+  },
+  body: { textAlign: "justify", lineHeight: 28, fontSize: 15 },
+  signoff: { textAlign: "center" },
 });
