@@ -1,9 +1,16 @@
-import { Div, IconSymbol, Mother, Span } from "@/components/Elements";
+import { Div, IconSymbol, Mother, Spacer, Span } from "@/components/Elements";
+import {
+  SettingsCard,
+  SettingsCardDivider,
+  SettingsIconBadge,
+  SettingsPageHeader,
+} from "@/components/pageParts/SettingsTemplate";
 import { useInteractiveTour } from "@/components/Tour/TourController";
 import { Colors } from "@/constants/Colors";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ScrollView, StyleSheet, TouchableOpacity } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const sections = [
   {
@@ -35,6 +42,7 @@ const sections = [
 
 export default function HelpPage() {
   const colors = Colors[useColorScheme()];
+  const insets = useSafeAreaInsets();
   const [expandedSection, setExpandedSection] = useState<number | null>(null);
   const { startInteractiveTour } = useInteractiveTour();
 
@@ -42,18 +50,23 @@ export default function HelpPage() {
     <Mother style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(32, insets.bottom + 16) },
+        ]}
       >
-        <Span type="title" style={styles.pageTitle}>
-          راهنما
-        </Span>
-        <Span style={[styles.intro, { color: colors.muted }]}>
-          برای دیدن توضیح هر بخش، روی عنوانش بزن.
-        </Span>
+        <SettingsPageHeader
+          icon="book-outline"
+          title="راهنما"
+          subtitle="برای دیدن توضیح هر بخش، روی عنوانش بزن."
+        />
+
+        <Spacer height={20} />
 
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel="اجرای راهنمای تعاملی"
+          activeOpacity={0.75}
           onPress={startInteractiveTour}
           style={[
             styles.interactiveCard,
@@ -67,8 +80,13 @@ export default function HelpPage() {
             color={colors.tint}
           />
           <Div style={styles.interactiveText}>
-            <Span type="defaultSemiBold">راهنمای تعاملی</Span>
-            <Span type="subtitle" style={{ color: colors.muted }}>
+            <Span type="defaultSemiBold" style={styles.interactiveTitle}>
+              راهنمای تعاملی
+            </Span>
+            <Span
+              type="subtitle"
+              style={[styles.interactiveSubtitle, { color: colors.muted }]}
+            >
               یه تور کوتاه روی تب‌ها و بخش‌های صفحه؛ هر وقت خواستی از نو
               ببینش.
             </Span>
@@ -81,48 +99,48 @@ export default function HelpPage() {
           />
         </TouchableOpacity>
 
-        {sections.map((section, index) => {
-          const expanded = expandedSection === index;
-          return (
-            <Div
-              key={section.title}
-              style={[
-                styles.card,
-                { backgroundColor: colors.card, borderColor: colors.divider },
-              ]}
-            >
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityState={{ expanded }}
-                onPress={() => setExpandedSection(expanded ? null : index)}
-                style={styles.accordionHeader}
-              >
-                <IconSymbol
-                  type="Ionicons"
-                  name={section.icon}
-                  size={22}
-                  color={colors.tint}
-                />
-                <Span type="defaultSemiBold" style={styles.sectionTitle}>
-                  {section.title}
-                </Span>
-                <IconSymbol
-                  type="Ionicons"
-                  name={
-                    expanded ? "chevron-up-outline" : "chevron-down-outline"
-                  }
-                  size={22}
-                  color={colors.tint}
-                />
-              </TouchableOpacity>
-              {expanded && (
-                <Span style={[styles.body, { color: colors.text }]}>
-                  {section.body}
-                </Span>
-              )}
-            </Div>
-          );
-        })}
+        <Spacer height={16} />
+
+        <SettingsCard>
+          {sections.map((section, index) => {
+            const expanded = expandedSection === index;
+            return (
+              <Fragment key={section.title}>
+                <Div>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                    activeOpacity={0.7}
+                    onPress={() => setExpandedSection(expanded ? null : index)}
+                    style={styles.accordionHeader}
+                  >
+                    <Div style={styles.headerContent}>
+                      <SettingsIconBadge icon={section.icon} />
+                      <Span type="defaultSemiBold" style={styles.sectionTitle}>
+                        {section.title}
+                      </Span>
+                    </Div>
+                    <IconSymbol
+                      type="Ionicons"
+                      name={
+                        expanded ? "chevron-up-outline" : "chevron-down-outline"
+                      }
+                      size={20}
+                      color={colors.muted}
+                    />
+                  </TouchableOpacity>
+                  {expanded && (
+                    <Span style={[styles.body, { color: colors.text }]}>
+                      {section.body}
+                    </Span>
+                  )}
+                </Div>
+
+                {index < sections.length - 1 && <SettingsCardDivider />}
+              </Fragment>
+            );
+          })}
+        </SettingsCard>
       </ScrollView>
     </Mother>
   );
@@ -130,11 +148,9 @@ export default function HelpPage() {
 
 const styles = StyleSheet.create({
   container: { direction: "rtl" },
-  content: { paddingTop: 12, paddingBottom: 32, rowGap: 16 },
-  pageTitle: { fontSize: 26 },
-  intro: { fontSize: 14, lineHeight: 24, textAlign: "justify" },
+  content: { paddingTop: 12 },
   interactiveCard: {
-    flexDirection: "row-reverse",
+    flexDirection: "row",
     alignItems: "center",
     columnGap: 12,
     borderWidth: 1,
@@ -142,14 +158,31 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   interactiveText: { flex: 1, rowGap: 4 },
-  card: { borderWidth: 1, borderRadius: 20, padding: 18, rowGap: 12 },
+  interactiveTitle: { textAlign: "right" },
+  interactiveSubtitle: { textAlign: "right", lineHeight: 20 },
   accordionHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    columnGap: 10,
-    minHeight: 32,
+    columnGap: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
   },
-  sectionTitle: { flex: 1, fontSize: 16 },
-  body: { textAlign: "justify", lineHeight: 30, fontSize: 15 },
+  headerContent: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 12,
+  },
+  sectionTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    textAlign: "right",
+  },
+  body: {
+    textAlign: "justify",
+    lineHeight: 28,
+    fontSize: 15,
+    paddingHorizontal: 18,
+    paddingBottom: 18,
+  },
 });
