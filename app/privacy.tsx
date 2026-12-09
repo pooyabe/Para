@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
       >
         <SettingsPageHeader
           icon="shield-checkmark-outline"
-          title="سیاست حفظ حریم خصوصی"
+          title="چه قدر ایمنم؟"
           subtitle="پول و اطلاعاتت فقط مال خودته"
         />
 
@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     flexShrink: 1,
     fontSize: 16,
-    textAlign: "right",
   },
   body: { textAlign: "justify", lineHeight: 28, fontSize: 15 },
   signoff: { textAlign: "center" },
