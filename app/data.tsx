@@ -1,9 +1,16 @@
-import { Div, IconSymbol, Mother, SButton, Span } from "@/components/Elements";
+import { Div, IconSymbol, Mother, SButton, Spacer, Span } from "@/components/Elements";
+import {
+  SettingsCard,
+  SettingsCardDivider,
+  SettingsIconBadge,
+  SettingsPageHeader,
+} from "@/components/pageParts/SettingsTemplate";
 import { Colors } from "@/constants/Colors";
 import { useDataBackup } from "@/hooks/BackEnd/useDataBackup";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Alert, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type SectionKey = "export" | "import" | "wipe";
 
@@ -20,6 +27,7 @@ type DataSection = {
 
 export default function DataPage() {
   const colors = Colors[useColorScheme()];
+  const insets = useSafeAreaInsets();
   const [expandedSection, setExpandedSection] = useState<SectionKey | null>(
     null,
   );
@@ -93,71 +101,74 @@ export default function DataPage() {
     <Mother style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(32, insets.bottom + 16) },
+        ]}
       >
-        <Span type="title" style={styles.pageTitle}>
-          داده‌ها و پشتیبان
-        </Span>
-        <Span style={[styles.intro, { color: colors.muted }]}>
-          برای دیدن توضیح هر بخش، روی عنوان آن بزن.
-        </Span>
-        {sections.map((section) => {
-          const expanded = expandedSection === section.key;
-          return (
-            <Div
-              key={section.key}
-              style={[
-                styles.card,
-                { backgroundColor: colors.card, borderColor: colors.divider },
-              ]}
-            >
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityState={{ expanded }}
-                onPress={() =>
-                  setExpandedSection(expanded ? null : section.key)
-                }
-                style={styles.accordionHeader}
-              >
-                <IconSymbol
-                  type="Ionicons"
-                  name={section.icon}
-                  size={22}
-                  color={colors.tint}
-                />
-                <Span type="defaultSemiBold" style={styles.sectionTitle}>
-                  {section.title}
-                </Span>
-                <IconSymbol
-                  type="Ionicons"
-                  name={expanded ? "chevron-up-outline" : "chevron-down-outline"}
-                  size={22}
-                  color={colors.tint}
-                />
-              </TouchableOpacity>
-              {expanded && (
-                <>
-                  <Span style={[styles.body, { color: colors.text }]}>
-                    {section.hint}
-                  </Span>
-                  <SButton
-                    text={section.buttonText}
-                    disabled={isBusy}
-                    onPress={section.onPress}
-                    style={[
-                      styles.actionButton,
-                      {
-                        borderColor: section.borderColor,
-                        backgroundColor: section.backgroundColor,
-                        opacity: isBusy ? 0.5 : 1,
-                      },
-                    ]}
-                  />
-                </>
-              )}
-            </Div>
-          );
-        })}
+        <SettingsPageHeader
+          icon="file-tray-full-outline"
+          title="داده‌ها و پشتیبان"
+          subtitle="برای دیدن توضیح هر بخش، روی عنوان آن بزن."
+        />
+
+        <Spacer height={20} />
+
+        <SettingsCard>
+          {sections.map((section, index) => {
+            const expanded = expandedSection === section.key;
+            return (
+              <Fragment key={section.key}>
+                <Div>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                    activeOpacity={0.7}
+                    onPress={() =>
+                      setExpandedSection(expanded ? null : section.key)
+                    }
+                    style={styles.accordionHeader}
+                  >
+                    <Div style={styles.headerContent}>
+                      <SettingsIconBadge icon={section.icon} />
+                      <Span type="defaultSemiBold" style={styles.sectionTitle}>
+                        {section.title}
+                      </Span>
+                    </Div>
+                    <IconSymbol
+                      type="Ionicons"
+                      name={expanded ? "chevron-up-outline" : "chevron-down-outline"}
+                      size={20}
+                      color={colors.muted}
+                    />
+                  </TouchableOpacity>
+                  {expanded && (
+                    <Div style={styles.expandedContent}>
+                      <Span style={[styles.body, { color: colors.text }]}>
+                        {section.hint}
+                      </Span>
+                      <SButton
+                        text={section.buttonText}
+                        disabled={isBusy}
+                        onPress={section.onPress}
+                        style={[
+                          styles.actionButton,
+                          {
+                            borderColor: section.borderColor,
+                            backgroundColor: section.backgroundColor,
+                            opacity: isBusy ? 0.5 : 1,
+                          },
+                        ]}
+                      />
+                    </Div>
+                  )}
+                </Div>
+
+                {index < sections.length - 1 && <SettingsCardDivider />}
+              </Fragment>
+            );
+          })}
+        </SettingsCard>
       </ScrollView>
     </Mother>
   );
@@ -165,18 +176,30 @@ export default function DataPage() {
 
 const styles = StyleSheet.create({
   container: { direction: "rtl" },
-  content: { paddingTop: 12, paddingBottom: 32, rowGap: 16 },
-  pageTitle: { fontSize: 26 },
-  intro: { fontSize: 14, lineHeight: 24, textAlign: "justify" },
-  card: { borderWidth: 1, borderRadius: 20, padding: 18, rowGap: 12 },
+  content: { paddingTop: 12 },
   accordionHeader: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    columnGap: 10,
-    minHeight: 32,
+    columnGap: 14,
+    paddingVertical: 16,
+    paddingHorizontal: 18,
   },
-  sectionTitle: { flex: 1, fontSize: 16 },
+  headerContent: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 12,
+  },
+  sectionTitle: {
+    flexShrink: 1,
+    fontSize: 16,
+    textAlign: "right",
+  },
+  expandedContent: {
+    paddingHorizontal: 18,
+    paddingBottom: 18,
+    rowGap: 12,
+  },
   body: { textAlign: "right", lineHeight: 26, fontSize: 14 },
   actionButton: { borderWidth: 2 },
 });

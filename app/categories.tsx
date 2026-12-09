@@ -9,11 +9,16 @@ import {
   Spacer,
   Span,
 } from "@/components/Elements";
+import {
+  SettingsCard,
+  SettingsCardDivider,
+  SettingsPageHeader,
+} from "@/components/pageParts/SettingsTemplate";
 import { Colors } from "@/constants/Colors";
 import { useCategoryEditor } from "@/hooks/BackEnd/Pages/useCategoryEditor";
 import { type CategoryItem, type CategoryKind } from "@/hooks/DB";
 import { useColorScheme } from "@/hooks/useColorScheme";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Keyboard,
@@ -274,13 +279,13 @@ export default function CategoriesPage() {
           { paddingBottom: Math.max(32, insets.bottom + 16) },
         ]}
       >
-        <Span type="title" style={styles.pageTitle}>
-          دسته‌بندی‌ها
-        </Span>
-        <Span style={[styles.intro, { color: colors.muted }]}>
-          دسته‌های هزینه، دلیل‌های درآمد و محل‌های درآمد را از همین‌جا مدیریت
-          کن. تغییر نام روی همه تراکنش‌های همان مورد اعمال می‌شه.
-        </Span>
+        <SettingsPageHeader
+          icon="pricetags-outline"
+          title="دسته‌بندی‌ها"
+          subtitle="دسته‌های هزینه، دلیل‌های درآمد و محل‌های درآمد را از همین‌جا مدیریت کن. تغییر نام روی همه تراکنش‌های همان مورد اعمال می‌شه."
+        />
+
+        <Spacer height={8} />
 
         <Div style={{ direction: "ltr", marginTop: -6 }}>
           <Radio
@@ -389,64 +394,68 @@ export default function CategoriesPage() {
           </Div>
         ) : null}
 
-        {visibleItems.map((item) => (
-          <Div
-            key={item.id}
-            style={[
-              styles.itemCard,
-              { backgroundColor: colors.card, borderColor: colors.divider },
-            ]}
-          >
-            <Div style={styles.itemInfo}>
-              <Span
-                type="defaultSemiBold"
-                style={styles.itemTitle}
-                numberOfLines={2}
-              >
-                {item.title}
-              </Span>
-              <Span type="subtitle" style={{ color: colors.muted }}>
-                {formatCount(item.transactionCount)}
-              </Span>
-            </Div>
+        {visibleItems.length > 0 && (
+          <SettingsCard>
+            {visibleItems.map((item, index) => (
+              <Fragment key={item.id}>
+                <Div style={styles.itemRow}>
+                  <Div style={styles.itemInfo}>
+                    <Span
+                      type="defaultSemiBold"
+                      style={styles.itemTitle}
+                      numberOfLines={2}
+                    >
+                      {item.title}
+                    </Span>
+                    <Span type="subtitle" style={{ color: colors.muted }}>
+                      {formatCount(item.transactionCount)}
+                    </Span>
+                  </Div>
 
-            <Div style={styles.itemActions}>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={`ویرایش نام ${item.title}`}
-                onPress={() => openEdit(item)}
-                style={[
-                  styles.iconActionButton,
-                  { backgroundColor: colors.infoBackground },
-                ]}
-              >
-                <IconSymbol
-                  type="Ionicons"
-                  name="create-outline"
-                  size={18}
-                  color={colors.tint}
-                />
-              </TouchableOpacity>
+                  <Div style={styles.itemActions}>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={`ویرایش نام ${item.title}`}
+                      onPress={() => openEdit(item)}
+                      style={[
+                        styles.iconActionButton,
+                        { backgroundColor: colors.infoBackground },
+                      ]}
+                    >
+                      <IconSymbol
+                        type="Ionicons"
+                        name="create-outline"
+                        size={18}
+                        color={colors.tint}
+                      />
+                    </TouchableOpacity>
 
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={`حذف ${item.title}`}
-                onPress={() => openDelete(item)}
-                style={[
-                  styles.iconActionButton,
-                  { backgroundColor: colors.dangerBackground },
-                ]}
-              >
-                <IconSymbol
-                  type="Ionicons"
-                  name="trash-outline"
-                  size={18}
-                  color={colors.theRed}
-                />
-              </TouchableOpacity>
-            </Div>
-          </Div>
-        ))}
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={`حذف ${item.title}`}
+                      onPress={() => openDelete(item)}
+                      style={[
+                        styles.iconActionButton,
+                        { backgroundColor: colors.dangerBackground },
+                      ]}
+                    >
+                      <IconSymbol
+                        type="Ionicons"
+                        name="trash-outline"
+                        size={18}
+                        color={colors.theRed}
+                      />
+                    </TouchableOpacity>
+                  </Div>
+                </Div>
+
+                {index < visibleItems.length - 1 && (
+                  <SettingsCardDivider inset={16} />
+                )}
+              </Fragment>
+            ))}
+          </SettingsCard>
+        )}
 
         <Spacer height={16} />
       </ScrollView>
@@ -693,13 +702,6 @@ export default function CategoriesPage() {
 const styles = StyleSheet.create({
   container: { direction: "rtl" },
   content: { paddingTop: 12 },
-  pageTitle: { fontSize: 24 },
-  intro: {
-    marginTop: 6,
-    fontSize: 12,
-    lineHeight: 20,
-    textAlign: "justify",
-  },
   searchBox: {
     height: 44,
     borderWidth: 1,
@@ -719,18 +721,15 @@ const styles = StyleSheet.create({
   sectionHint: { fontSize: 12 },
   emptyCard: {
     borderWidth: 1,
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 20,
     alignItems: "center",
     rowGap: 8,
   },
   emptyText: { fontSize: 13, lineHeight: 22, textAlign: "center" },
-  itemCard: {
-    borderWidth: 1,
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    marginBottom: 8,
+  itemRow: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

@@ -7,6 +7,11 @@ import {
   Span,
 } from "@/components/Elements";
 import { LoanReminderForm } from "@/components/pageParts/LoanReminderForm";
+import {
+  SettingsCard,
+  SettingsCardDivider,
+  SettingsPageHeader,
+} from "@/components/pageParts/SettingsTemplate";
 import { Colors } from "@/constants/Colors";
 import {
   toLoanFromReminder,
@@ -23,7 +28,7 @@ import {
 import type { LoanReminderWithLoan } from "@/hooks/DB/actions/loanReminders";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { router } from "expo-router";
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { Alert, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -125,13 +130,11 @@ export default function RemindersSettingsPage() {
           { paddingBottom: Math.max(32, insets.bottom + 16) },
         ]}
       >
-        <Span type="title" style={styles.pageTitle}>
-          یادآورها
-        </Span>
-        <Span style={[styles.intro, { color: colors.muted }]}>
-          یادآورهای وام‌ها و طلب‌هایت را اینجا ببین، ویرایش یا حذف کن. اعلان‌ها
-          ساعت {REMINDER_TIME_LABEL} بدون نیاز به اینترنت ارسال می‌شن.
-        </Span>
+        <SettingsPageHeader
+          icon="notifications-outline"
+          title="یادآورها"
+          subtitle={`یادآورهای وام‌ها و طلب‌هایت را اینجا ببین، ویرایش یا حذف کن. اعلان‌ها ساعت ${REMINDER_TIME_LABEL} بدون نیاز به اینترنت ارسال می‌شن.`}
+        />
 
         <Spacer height={16} />
 
@@ -234,191 +237,193 @@ export default function RemindersSettingsPage() {
 
             <Spacer height={10} />
 
-            {groups.map((group) => {
-              const isReceivable = group.loanType === "receivable";
-              const typeColor = isReceivable
-                ? colors.theLightBlue
-                : colors.theRed;
-              const typeBg = isReceivable
-                ? colors.infoBackground
-                : colors.dangerBackground;
-              const remaining = Math.max(
-                group.loanAmount - group.loanPaidAmount,
-                0,
-              );
-              const firstReminder = group.reminders[0];
+            <SettingsCard>
+              {groups.map((group, index) => {
+                const isReceivable = group.loanType === "receivable";
+                const typeColor = isReceivable
+                  ? colors.theLightBlue
+                  : colors.theRed;
+                const typeBg = isReceivable
+                  ? colors.infoBackground
+                  : colors.dangerBackground;
+                const remaining = Math.max(
+                  group.loanAmount - group.loanPaidAmount,
+                  0,
+                );
+                const firstReminder = group.reminders[0];
 
-              return (
-                <Div
-                  key={group.loanId}
-                  style={[
-                    styles.groupCard,
-                    { backgroundColor: colors.card, borderColor: colors.divider },
-                  ]}
-                >
-                  <Div style={styles.groupHeader}>
-                    <Div style={styles.groupTitleArea}>
-                      <Div style={styles.groupBadgesRow}>
-                        <Span
-                          type="subtitle"
-                          style={[
-                            styles.badge,
-                            { color: typeColor, backgroundColor: typeBg },
-                          ]}
-                        >
-                          {isReceivable ? "طلب" : "بدهی"}
-                        </Span>
-                        {group.loanIsSettled && (
-                          <Span
-                            type="subtitle"
-                            style={[
-                              styles.badge,
-                              {
-                                color: colors.income,
-                                backgroundColor: colors.successBackground,
-                              },
-                            ]}
-                          >
-                            تسویه‌شده
-                          </Span>
-                        )}
-                      </Div>
-                      <Span
-                        type="defaultSemiBold"
-                        style={styles.groupSource}
-                        numberOfLines={2}
-                      >
-                        {group.loanSource}
-                      </Span>
-                      {!group.loanIsSettled && (
-                        <Span type="subtitle" style={{ color: colors.muted }}>
-                          مانده: {remaining.toLocaleString("fa-IR")} تومان
-                        </Span>
-                      )}
-                    </Div>
-
-                    {firstReminder && (
-                      <TouchableOpacity
-                        accessibilityRole="button"
-                        accessibilityLabel={`مدیریت یادآورهای ${group.loanSource}`}
-                        onPress={() => handleOpenLoanReminders(firstReminder)}
-                        style={[
-                          styles.manageButton,
-                          { borderColor: colors.tint },
-                        ]}
-                      >
-                        <IconSymbol
-                          type="Ionicons"
-                          name="add-outline"
-                          size={16}
-                          color={colors.tint}
-                        />
-                        <Span type="subtitle" style={{ color: colors.tint }}>
-                          افزودن
-                        </Span>
-                      </TouchableOpacity>
-                    )}
-                  </Div>
-
-                  <Div style={styles.reminderList}>
-                    {group.reminders.map((reminder) =>
-                      editingReminder?.id === reminder.id ? (
-                        <LoanReminderForm
-                          key={reminder.id}
-                          title={`ویرایش یادآور ${group.loanSource}`}
-                          mode={mode}
-                          onModeChange={setMode}
-                          dayOfMonth={dayOfMonth}
-                          onDayOfMonthChange={setDayOfMonth}
-                          dayOfWeek={dayOfWeek}
-                          onDayOfWeekChange={setDayOfWeek}
-                          onceJalaliDate={onceJalaliDate}
-                          onOnceJalaliDateChange={setOnceJalaliDate}
-                          saving={saving}
-                          onSave={saveReminder}
-                          onCancel={closeForm}
-                        />
-                      ) : (
-                        <Div
-                          key={reminder.id}
-                          style={[
-                            styles.reminderRow,
-                            {
-                              backgroundColor: colors.cardAlt,
-                              borderColor: colors.divider,
-                            },
-                          ]}
-                        >
-                          <Div style={styles.reminderInfo}>
-                            <Div style={styles.reminderBadgeRow}>
+                return (
+                  <Fragment key={group.loanId}>
+                    <Div style={styles.groupSection}>
+                      <Div style={styles.groupHeader}>
+                        <Div style={styles.groupTitleArea}>
+                          <Div style={styles.groupBadgesRow}>
+                            <Span
+                              type="subtitle"
+                              style={[
+                                styles.badge,
+                                { color: typeColor, backgroundColor: typeBg },
+                              ]}
+                            >
+                              {isReceivable ? "طلب" : "بدهی"}
+                            </Span>
+                            {group.loanIsSettled && (
                               <Span
                                 type="subtitle"
                                 style={[
                                   styles.badge,
                                   {
-                                    color: colors.theLightBlue,
-                                    backgroundColor: colors.infoBackground,
+                                    color: colors.income,
+                                    backgroundColor: colors.successBackground,
                                   },
                                 ]}
                               >
-                                {MODE_LABELS[reminder.mode]}
+                                تسویه‌شده
                               </Span>
-                              {isOneTimeReminderPassed(reminder) && (
-                                <Span
-                                  type="subtitle"
-                                  style={{
-                                    color: colors.theOrange,
-                                    fontWeight: "bold",
-                                  }}
-                                >
-                                  پایان‌یافته
-                                </Span>
-                              )}
-                            </Div>
-                            <Span type="default" style={styles.reminderText}>
-                              {describeLoanReminder(reminder)}
+                            )}
+                          </Div>
+                          <Span
+                            type="defaultSemiBold"
+                            style={styles.groupSource}
+                            numberOfLines={2}
+                          >
+                            {group.loanSource}
+                          </Span>
+                          {!group.loanIsSettled && (
+                            <Span type="subtitle" style={{ color: colors.muted }}>
+                              مانده: {remaining.toLocaleString("fa-IR")} تومان
                             </Span>
-                          </Div>
-
-                          <Div style={styles.reminderActions}>
-                            <TouchableOpacity
-                              accessibilityRole="button"
-                              accessibilityLabel={`ویرایش یادآور ${group.loanSource}`}
-                              onPress={() => openEditForm(reminder)}
-                              disabled={saving}
-                              style={styles.iconAction}
-                            >
-                              <IconSymbol
-                                type="Ionicons"
-                                name="create-outline"
-                                size={20}
-                                color={colors.theLightBlue}
-                              />
-                            </TouchableOpacity>
-                            <TouchableOpacity
-                              accessibilityRole="button"
-                              accessibilityLabel={`حذف یادآور ${group.loanSource}`}
-                              onPress={() => handleDeleteReminder(reminder)}
-                              disabled={saving}
-                              style={styles.iconAction}
-                            >
-                              <IconSymbol
-                                type="Ionicons"
-                                name="trash-outline"
-                                size={20}
-                                color={colors.theRed}
-                              />
-                            </TouchableOpacity>
-                          </Div>
+                          )}
                         </Div>
-                      ),
-                    )}
-                  </Div>
-                </Div>
-              );
-            })}
 
-            <Spacer height={8} />
+                        {firstReminder && (
+                          <TouchableOpacity
+                            accessibilityRole="button"
+                            accessibilityLabel={`مدیریت یادآورهای ${group.loanSource}`}
+                            onPress={() => handleOpenLoanReminders(firstReminder)}
+                            style={[
+                              styles.manageButton,
+                              { borderColor: colors.tint },
+                            ]}
+                          >
+                            <IconSymbol
+                              type="Ionicons"
+                              name="add-outline"
+                              size={16}
+                              color={colors.tint}
+                            />
+                            <Span type="subtitle" style={{ color: colors.tint }}>
+                              افزودن
+                            </Span>
+                          </TouchableOpacity>
+                        )}
+                      </Div>
+
+                      <Div style={styles.reminderList}>
+                        {group.reminders.map((reminder) =>
+                          editingReminder?.id === reminder.id ? (
+                            <LoanReminderForm
+                              key={reminder.id}
+                              title={`ویرایش یادآور ${group.loanSource}`}
+                              mode={mode}
+                              onModeChange={setMode}
+                              dayOfMonth={dayOfMonth}
+                              onDayOfMonthChange={setDayOfMonth}
+                              dayOfWeek={dayOfWeek}
+                              onDayOfWeekChange={setDayOfWeek}
+                              onceJalaliDate={onceJalaliDate}
+                              onOnceJalaliDateChange={setOnceJalaliDate}
+                              saving={saving}
+                              onSave={saveReminder}
+                              onCancel={closeForm}
+                            />
+                          ) : (
+                            <Div
+                              key={reminder.id}
+                              style={[
+                                styles.reminderRow,
+                                {
+                                  backgroundColor: colors.cardAlt,
+                                  borderColor: colors.divider,
+                                },
+                              ]}
+                            >
+                              <Div style={styles.reminderInfo}>
+                                <Div style={styles.reminderBadgeRow}>
+                                  <Span
+                                    type="subtitle"
+                                    style={[
+                                      styles.badge,
+                                      {
+                                        color: colors.theLightBlue,
+                                        backgroundColor: colors.infoBackground,
+                                      },
+                                    ]}
+                                  >
+                                    {MODE_LABELS[reminder.mode]}
+                                  </Span>
+                                  {isOneTimeReminderPassed(reminder) && (
+                                    <Span
+                                      type="subtitle"
+                                      style={{
+                                        color: colors.theOrange,
+                                        fontWeight: "bold",
+                                      }}
+                                    >
+                                      پایان‌یافته
+                                    </Span>
+                                  )}
+                                </Div>
+                                <Span type="default" style={styles.reminderText}>
+                                  {describeLoanReminder(reminder)}
+                                </Span>
+                              </Div>
+
+                              <Div style={styles.reminderActions}>
+                                <TouchableOpacity
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`ویرایش یادآور ${group.loanSource}`}
+                                  onPress={() => openEditForm(reminder)}
+                                  disabled={saving}
+                                  style={styles.iconAction}
+                                >
+                                  <IconSymbol
+                                    type="Ionicons"
+                                    name="create-outline"
+                                    size={20}
+                                    color={colors.theLightBlue}
+                                  />
+                                </TouchableOpacity>
+                                <TouchableOpacity
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`حذف یادآور ${group.loanSource}`}
+                                  onPress={() => handleDeleteReminder(reminder)}
+                                  disabled={saving}
+                                  style={styles.iconAction}
+                                >
+                                  <IconSymbol
+                                    type="Ionicons"
+                                    name="trash-outline"
+                                    size={20}
+                                    color={colors.theRed}
+                                  />
+                                </TouchableOpacity>
+                              </Div>
+                            </Div>
+                          ),
+                        )}
+                      </Div>
+                    </Div>
+
+                    {index < groups.length - 1 && (
+                      <SettingsCardDivider inset={16} />
+                    )}
+                  </Fragment>
+                );
+              })}
+            </SettingsCard>
+
+            <Spacer height={16} />
 
             <SButton
               text="مدیریت در بده‌بستون"
@@ -439,13 +444,6 @@ export default function RemindersSettingsPage() {
 const styles = StyleSheet.create({
   container: { direction: "rtl" },
   content: { paddingTop: 12 },
-  pageTitle: { fontSize: 26 },
-  intro: {
-    marginTop: 8,
-    fontSize: 13,
-    lineHeight: 22,
-    textAlign: "justify",
-  },
   noticeCard: {
     borderWidth: 1,
     borderRadius: 18,
@@ -500,11 +498,8 @@ const styles = StyleSheet.create({
     height: 54,
   },
   sectionHint: { fontSize: 13 },
-  groupCard: {
-    borderWidth: 1,
-    borderRadius: 20,
+  groupSection: {
     padding: 16,
-    marginBottom: 14,
     rowGap: 12,
   },
   groupHeader: {
