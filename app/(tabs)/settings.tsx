@@ -7,6 +7,11 @@ import {
   Span,
 } from "@/components/Elements";
 import { Colors } from "@/constants/Colors";
+import {
+  CATEGORY_SORT_OPTIONS,
+  useCategorySortPreference,
+} from "@/hooks/BackEnd/useCategorySortPreference";
+import type { CategorySortOrder } from "@/hooks/DB/actions/categorySort";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import {
   THEME_PREFERENCES,
@@ -29,13 +34,29 @@ const THEME_HINTS: Record<ThemePreference, string> = {
   system: "تم بر اساس تنظیمات دستگاهت انتخاب می‌شه.",
 };
 
+const CATEGORY_SORT_LABELS: Record<CategorySortOrder, string> = {
+  name: "نام (الفبایی)",
+  most_used: "پراستفاده‌ترین",
+};
+
+const CATEGORY_SORT_HINTS: Record<CategorySortOrder, string> = {
+  name: "دسته‌بندی‌ها در انتخاب‌گرها به ترتیب حروف الفبا نمایش داده می‌شن.",
+  most_used:
+    "دسته‌بندی‌هایی که بیشتر استفاده کردی بالاتر نمایش داده می‌شن.",
+};
+
 export default function SettingsPage() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
 
   const { themePreference, setThemePreference } = useTheme();
+  const { sortOrder, selectSortOrder } = useCategorySortPreference();
 
   const selectedIndex = Math.max(THEME_PREFERENCES.indexOf(themePreference), 0);
+  const sortSelectedIndex = Math.max(
+    CATEGORY_SORT_OPTIONS.indexOf(sortOrder),
+    0,
+  );
 
   return (
     <Mother>
@@ -103,6 +124,47 @@ export default function SettingsPage() {
               style={[styles.hint, { color: colors.muted }]}
             >
               {THEME_HINTS[themePreference]}
+            </Span>
+
+            <Div
+              style={[
+                styles.sectionDivider,
+                { backgroundColor: colors.divider },
+              ]}
+            />
+
+            <Div style={styles.subSectionHeader}>
+              <IconSymbol
+                type="Ionicons"
+                name="swap-vertical-outline"
+                size={20}
+                color={colors.tint}
+              />
+              <Span type="defaultSemiBold" style={styles.subSectionTitle}>
+                ترتیب دسته‌بندی‌ها
+              </Span>
+            </Div>
+
+            <Div style={{ direction: "ltr", marginTop: -6 }}>
+              <Radio
+                Items={CATEGORY_SORT_OPTIONS.map(
+                  (option) => CATEGORY_SORT_LABELS[option],
+                )}
+                selectedIndex={sortSelectedIndex}
+                onChangeValueWithIndex={(_, index) => {
+                  const nextOrder = CATEGORY_SORT_OPTIONS[index];
+                  if (nextOrder) selectSortOrder(nextOrder);
+                }}
+              />
+            </Div>
+
+            <Spacer height={15} />
+
+            <Span
+              type="subtitle"
+              style={[styles.hint, { color: colors.muted }]}
+            >
+              {CATEGORY_SORT_HINTS[sortOrder]}
             </Span>
           </Div>
 
@@ -305,6 +367,18 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: 18,
+  },
+  sectionDivider: {
+    height: 1,
+    marginVertical: 18,
+  },
+  subSectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 10,
+  },
+  subSectionTitle: {
+    fontSize: 16,
   },
   version: {
     alignSelf: "center",

@@ -1,4 +1,9 @@
 import { getDbConnection } from "../helpers";
+import {
+  getCategorySortOrder,
+  sortCategoryRows,
+  type CategorySortOrder,
+} from "./categorySort";
 
 /**
  * دسته‌بندی‌های قابل ویرایش برنامه:
@@ -65,30 +70,38 @@ type Db = Awaited<ReturnType<typeof getDbConnection>>;
 /** فهرست موارد یک دسته‌بندی همراه با تعداد تراکنش هرکدام. */
 export async function getCategoryItems(
   kind: CategoryKind,
+  sortOrder?: CategorySortOrder,
 ): Promise<CategoryItem[]> {
   const db = await getDbConnection();
   const { itemTable, transactionTable, foreignKey } = CATEGORY_SOURCES[kind];
 
-  const rows = await db.getAllAsync<{
-    id: number;
-    title: string;
-    transactionCount: number;
-    loanTransactionCount: number;
-  }>(
-    `SELECT ci.id AS id, ci.title AS title, COUNT(t.id) AS transactionCount,
-            COALESCE(SUM(CASE WHEN t.loan_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS loanTransactionCount
-     FROM ${itemTable} ci
-     LEFT JOIN ${transactionTable} t ON t.${foreignKey} = ci.id
-     GROUP BY ci.id, ci.title
-     ORDER BY ci.title ASC`,
-  );
+  const [rows, resolvedSortOrder] = await Promise.all([
+    db.getAllAsync<{
+      id: number;
+      title: string;
+      transactionCount: number;
+      loanTransactionCount: number;
+    }>(
+      `SELECT ci.id AS id, ci.title AS title, COUNT(t.id) AS transactionCount,
+              COALESCE(SUM(CASE WHEN t.loan_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS loanTransactionCount
+       FROM ${itemTable} ci
+       LEFT JOIN ${transactionTable} t ON t.${foreignKey} = ci.id
+       GROUP BY ci.id, ci.title`,
+    ),
+    sortOrder ? Promise.resolve(sortOrder) : getCategorySortOrder(),
+  ]);
 
-  return rows.map((row) => ({
+  const mapped = rows.map((row) => ({
     id: row.id,
     title: row.title,
     transactionCount: Number(row.transactionCount),
     loanTransactionCount: Number(row.loanTransactionCount),
+    usageCount: Number(row.transactionCount),
   }));
+
+  return sortCategoryRows(mapped, resolvedSortOrder).map(
+    ({ usageCount: _usageCount, ...item }) => item,
+  );
 }
 
 /**

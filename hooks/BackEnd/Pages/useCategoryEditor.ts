@@ -1,4 +1,7 @@
-import { bumpDataRevision } from "@/hooks/BackEnd/useDataRevision";
+import {
+  bumpDataRevision,
+  useDataRevision,
+} from "@/hooks/BackEnd/useDataRevision";
 import {
   deleteCategoryItem,
   getCategoryItems,
@@ -30,6 +33,7 @@ export function useCategoryEditor() {
   const [items, setItems] = useState<CategoryItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [saving, setSaving] = useState<boolean>(false);
+  const dataRevision = useDataRevision();
 
   const loadItems = useCallback(async (nextKind: CategoryKind) => {
     setLoading(true);
@@ -49,7 +53,7 @@ export function useCategoryEditor() {
     };
 
     fetchItems();
-  }, [kind, loadItems]);
+  }, [kind, dataRevision, loadItems]);
 
   const selectKind = useCallback((nextKind: CategoryKind) => {
     setKind(nextKind);

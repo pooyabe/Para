@@ -1,4 +1,5 @@
 import { getDbConnection } from "../helpers";
+import { getCategorySortOrder, sortCategoryRows } from "./categorySort";
 import { excludeLoanReasons } from "./loanQueries";
 
 type OptionItem = {
@@ -19,15 +20,21 @@ export async function getSpendingOptions({
 }: SpendingOptionsConfig = {}): Promise<OptionItem[]> {
   const db = await getDbConnection();
 
-  const rows = await db.getAllAsync<{ id: number; title: string }>(
-    `SELECT id, title FROM spending_items ORDER BY title ASC`
-  );
+  const [rows, sortOrder] = await Promise.all([
+    db.getAllAsync<{ id: number; title: string; usageCount: number }>(
+      `SELECT si.id, si.title, COUNT(s.id) AS usageCount
+       FROM spending_items si
+       LEFT JOIN spendings s ON s.item_id = si.id
+       GROUP BY si.id, si.title`,
+    ),
+    getCategorySortOrder(),
+  ]);
 
   const visibleRows = hideLoanReasons
     ? excludeLoanReasons(rows, "payable")
     : rows;
 
-  return visibleRows.map((row) => ({
+  return sortCategoryRows(visibleRows, sortOrder).map((row) => ({
     label: row.title,
     value: row.title,
   }));

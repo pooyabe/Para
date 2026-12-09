@@ -23,6 +23,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -267,7 +268,11 @@ export default function CategoriesPage() {
     <Mother style={styles.container}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: Math.max(32, insets.bottom + 16) },
+        ]}
       >
         <Span type="title" style={styles.pageTitle}>
           دسته‌بندی‌ها
@@ -277,28 +282,61 @@ export default function CategoriesPage() {
           کن. تغییر نام روی همه تراکنش‌های همان مورد اعمال می‌شه.
         </Span>
 
-        <Spacer height={16} />
+        <Div style={{ direction: "ltr", marginTop: -6 }}>
+          <Radio
+            Items={SECTIONS.map((section) => section.label)}
+            selectedIndex={selectedIndex}
+            style={{ height: 48 }}
+            onChangeValueWithIndex={(value, index) => {
+              handleSelectKind(SECTIONS[index].key);
+            }}
+          />
+        </Div>
 
-        <Radio
-          Items={SECTIONS.map((section) => section.label)}
-          selectedIndex={selectedIndex}
-          onChangeValueWithIndex={(value, index) => {
-            handleSelectKind(SECTIONS[index].key);
-          }}
-        />
+        <Spacer height={12} />
 
-        <Spacer height={30} />
+        <View
+          style={[
+            styles.searchBox,
+            { backgroundColor: colors.card, borderColor: colors.divider },
+          ]}
+        >
+          <IconSymbol
+            type="Ionicons"
+            name="search-outline"
+            size={18}
+            color={colors.muted}
+          />
+          <TextInput
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholder="جستجو در دسته‌بندی‌ها…"
+            placeholderTextColor={colors.muted}
+            style={[styles.searchInput, { color: colors.text }]}
+            autoCorrect={false}
+            returnKeyType="search"
+            underlineColorAndroid="transparent"
+            selectionColor={colors.tint}
+            accessibilityLabel="جستجو در دسته‌بندی‌ها"
+          />
+          {searchQuery.length > 0 ? (
+            <Pressable
+              onPress={() => setSearchQuery("")}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="پاک کردن جستجو"
+            >
+              <IconSymbol
+                type="Ionicons"
+                name="close-circle"
+                size={18}
+                color={colors.muted}
+              />
+            </Pressable>
+          ) : null}
+        </View>
 
-        <Input
-          label="جستجو"
-          placeholder="بخشی از اسم رو بنویس..."
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          autoCorrect={false}
-          returnKeyType="search"
-        />
-
-        <Spacer height={16} />
+        <Spacer height={14} />
 
         <Span style={[styles.sectionHint, { color: colors.muted }]}>
           {loading
@@ -310,7 +348,7 @@ export default function CategoriesPage() {
               : `${activeSection.label} (${items.length.toLocaleString("fa-IR")})`}
         </Span>
 
-        <Spacer height={10} />
+        <Spacer height={8} />
 
         {!loading && isSearching && items.length > 0 && visibleItems.length === 0 ? (
           <Div
@@ -359,7 +397,7 @@ export default function CategoriesPage() {
               { backgroundColor: colors.card, borderColor: colors.divider },
             ]}
           >
-            <Div style={styles.itemHeader}>
+            <Div style={styles.itemInfo}>
               <Span
                 type="defaultSemiBold"
                 style={styles.itemTitle}
@@ -367,13 +405,7 @@ export default function CategoriesPage() {
               >
                 {item.title}
               </Span>
-              <Span
-                type="subtitle"
-                style={[
-                  styles.countBadge,
-                  { backgroundColor: colors.infoBackground, color: colors.muted },
-                ]}
-              >
+              <Span type="subtitle" style={{ color: colors.muted }}>
                 {formatCount(item.transactionCount)}
               </Span>
             </Div>
@@ -383,40 +415,40 @@ export default function CategoriesPage() {
                 accessibilityRole="button"
                 accessibilityLabel={`ویرایش نام ${item.title}`}
                 onPress={() => openEdit(item)}
-                style={[styles.actionButton, { borderColor: colors.tint }]}
+                style={[
+                  styles.iconActionButton,
+                  { backgroundColor: colors.infoBackground },
+                ]}
               >
                 <IconSymbol
                   type="Ionicons"
                   name="create-outline"
-                  size={16}
+                  size={18}
                   color={colors.tint}
                 />
-                <Span type="subtitle" style={{ color: colors.tint }}>
-                  ویرایش نام
-                </Span>
               </TouchableOpacity>
 
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel={`حذف ${item.title}`}
                 onPress={() => openDelete(item)}
-                style={[styles.actionButton, { borderColor: colors.theRed }]}
+                style={[
+                  styles.iconActionButton,
+                  { backgroundColor: colors.dangerBackground },
+                ]}
               >
                 <IconSymbol
                   type="Ionicons"
                   name="trash-outline"
-                  size={16}
+                  size={18}
                   color={colors.theRed}
                 />
-                <Span type="subtitle" style={{ color: colors.theRed }}>
-                  حذف
-                </Span>
               </TouchableOpacity>
             </Div>
           </Div>
         ))}
 
-        <Spacer height={24} />
+        <Spacer height={16} />
       </ScrollView>
 
       {/* تغییر نام */}
@@ -660,18 +692,34 @@ export default function CategoriesPage() {
 
 const styles = StyleSheet.create({
   container: { direction: "rtl" },
-  content: { paddingTop: 12, paddingBottom: 32 },
-  pageTitle: { fontSize: 26, },
+  content: { paddingTop: 12 },
+  pageTitle: { fontSize: 24 },
   intro: {
-    marginTop: 8,
-    fontSize: 13,
-    lineHeight: 22,
+    marginTop: 6,
+    fontSize: 12,
+    lineHeight: 20,
     textAlign: "justify",
   },
-  sectionHint: { fontSize: 13 },
+  searchBox: {
+    height: 44,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontFamily: "VazirRegular",
+    fontSize: 14,
+    textAlign: "right",
+    paddingVertical: 0,
+  },
+  sectionHint: { fontSize: 12 },
   emptyCard: {
     borderWidth: 1,
-    borderRadius: 20,
+    borderRadius: 18,
     padding: 20,
     alignItems: "center",
     rowGap: 8,
@@ -679,38 +727,31 @@ const styles = StyleSheet.create({
   emptyText: { fontSize: 13, lineHeight: 22, textAlign: "center" },
   itemCard: {
     borderWidth: 1,
-    borderRadius: 20,
-    padding: 16,
-    marginBottom: 12,
-    rowGap: 12,
-  },
-  itemHeader: {
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    columnGap: 10,
+    columnGap: 12,
   },
-  itemTitle: { flex: 1, fontSize: 16 },
-  countBadge: {
-    overflow: "hidden",
-    borderRadius: 100,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
+  itemInfo: {
+    flex: 1,
+    rowGap: 2,
   },
+  itemTitle: { fontSize: 15 },
   itemActions: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
     columnGap: 8,
   },
-  actionButton: {
-    flexDirection: "row",
+  iconActionButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
     alignItems: "center",
-    columnGap: 6,
-    borderWidth: 1.5,
-    borderRadius: 100,
-    paddingHorizontal: 14,
-    height: 34,
+    justifyContent: "center",
   },
   modalRoot: { flex: 1, justifyContent: "flex-end" },
   sheet: {

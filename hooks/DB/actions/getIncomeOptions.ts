@@ -1,4 +1,5 @@
 import { getDbConnection } from "../helpers";
+import { getCategorySortOrder, sortCategoryRows } from "./categorySort";
 import { excludeLoanReasons } from "./loanQueries";
 
 type OptionItem = {
@@ -19,15 +20,21 @@ export async function getIncomeReasons({
 }: IncomeReasonsConfig = {}): Promise<OptionItem[]> {
   const db = await getDbConnection();
 
-  const rows = await db.getAllAsync<{ id: number; title: string }>(
-    `SELECT id, title FROM income_reasons ORDER BY title ASC`
-  );
+  const [rows, sortOrder] = await Promise.all([
+    db.getAllAsync<{ id: number; title: string; usageCount: number }>(
+      `SELECT ir.id, ir.title, COUNT(i.id) AS usageCount
+       FROM income_reasons ir
+       LEFT JOIN incomes i ON i.reason_id = ir.id
+       GROUP BY ir.id, ir.title`,
+    ),
+    getCategorySortOrder(),
+  ]);
 
   const visibleRows = hideLoanReasons
     ? excludeLoanReasons(rows, "receivable")
     : rows;
 
-  return visibleRows.map((row) => ({
+  return sortCategoryRows(visibleRows, sortOrder).map((row) => ({
     label: row.title,
     value: row.title,
   }));
@@ -36,11 +43,17 @@ export async function getIncomeReasons({
 export async function getIncomeDestinations(): Promise<OptionItem[]> {
   const db = await getDbConnection();
 
-  const rows = await db.getAllAsync<{ title: string }>(
-    `SELECT id, title FROM income_destinations ORDER BY title ASC`
-  );
+  const [rows, sortOrder] = await Promise.all([
+    db.getAllAsync<{ id: number; title: string; usageCount: number }>(
+      `SELECT idst.id, idst.title, COUNT(i.id) AS usageCount
+       FROM income_destinations idst
+       LEFT JOIN incomes i ON i.destination_id = idst.id
+       GROUP BY idst.id, idst.title`,
+    ),
+    getCategorySortOrder(),
+  ]);
 
-  return rows.map((row) => ({
+  return sortCategoryRows(rows, sortOrder).map((row) => ({
     label: row.title,
     value: row.title,
   }));

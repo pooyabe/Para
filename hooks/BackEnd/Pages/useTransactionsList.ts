@@ -1,6 +1,10 @@
 import { useDataRevision } from "@/hooks/BackEnd/useDataRevision";
 import { useShamsiDate } from "@/hooks/BackEnd/useShamsiDate";
 import { getCategoryItems } from "@/hooks/DB/actions/categories";
+import {
+  getCategorySortOrder,
+  sortCategoryRows,
+} from "@/hooks/DB/actions/categorySort";
 import { deleteIncome } from "@/hooks/DB/actions/deleteIncome";
 import { deleteSpending } from "@/hooks/DB/actions/deleteSpending";
 import {
@@ -45,10 +49,36 @@ function parseCategoryValue(
 
 /** دسته‌های هزینه و دلیل‌های درآمد را برای انتخاب‌گر فیلتر می‌خواند. */
 async function loadCategoryOptions(): Promise<CategoryOption[]> {
+  const sortOrder = await getCategorySortOrder();
   const [spendingCategories, incomeReasons] = await Promise.all([
-    getCategoryItems("spending"),
-    getCategoryItems("incomeReason"),
+    getCategoryItems("spending", sortOrder),
+    getCategoryItems("incomeReason", sortOrder),
   ]);
+
+  if (sortOrder === "most_used") {
+    const combined = [
+      ...spendingCategories.map((item) => ({
+        label: `هزینه: ${item.title}`,
+        value: `spending:${item.id}`,
+        title: item.title,
+        usageCount: item.transactionCount,
+      })),
+      ...incomeReasons.map((item) => ({
+        label: `درآمد: ${item.title}`,
+        value: `income:${item.id}`,
+        title: item.title,
+        usageCount: item.transactionCount,
+      })),
+    ];
+
+    return [
+      ALL_CATEGORIES_OPTION,
+      ...sortCategoryRows(combined, "most_used").map(({ label, value }) => ({
+        label,
+        value,
+      })),
+    ];
+  }
 
   return [
     ALL_CATEGORIES_OPTION,

@@ -29,6 +29,7 @@ export * from "./actions/loanReminders";
 
 // Editing spending categories, income reasons and income destinations
 export * from "./actions/categories";
+export * from "./actions/categorySort";
 
 // App settings actions (theme, preferences, ...)
 export * from "./actions/getSetting";
