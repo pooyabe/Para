@@ -228,7 +228,7 @@ export default function RemindersSettingsPage() {
             </Div>
 
             <SButton
-              text="رفتن به بده‌بستون"
+              text="برو به بده‌بستون"
               onPress={handleGoToLoans}
               style={styles.guideButton}
             />
