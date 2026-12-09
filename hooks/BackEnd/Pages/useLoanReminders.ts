@@ -1,46 +1,23 @@
 import { useShamsiDate } from "@/hooks/BackEnd/useShamsiDate";
-import {
-  addLoanReminder,
-  deleteLoanReminder,
-  getLoanReminders,
-  setLoanReminderNotificationIds,
-  updateLoanReminder,
-} from "@/hooks/DB";
+import { getLoanReminders } from "@/hooks/DB";
 import type { Loan } from "@/hooks/DB/actions/getLoans";
 import type {
   LoanReminder,
-  LoanReminderInput,
   LoanReminderMode,
 } from "@/hooks/DB/actions/loanReminders";
-import { parseLoanReminderNotificationIds } from "@/hooks/DB/actions/loanReminders";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner-native";
 import {
-  cancelLoanReminderNotifications,
-  ensureLoanReminderPermission,
-  isLoanReminderNotificationsSupported,
-  scheduleLoanReminderNotifications,
-} from "../loanReminders/reminderNotifications";
-import {
-  getJalaliToday,
-  getOnceReminderDateTime,
-  getTodayWeekday,
-  toGregorianDateString,
-} from "../loanReminders/reminderTime";
+  deleteLoanReminderRecord,
+  persistLoanReminder,
+  type ReminderSaveResult,
+} from "../loanReminders/reminderActions";
+import { getJalaliToday, getTodayWeekday } from "../loanReminders/reminderTime";
 
-export type ReminderSaveResult =
-  | "saved"
-  | "invalid"
-  | "permission"
-  | "unsupported"
-  | "error";
+export type { ReminderSaveResult };
 
 /**
  * وضعیت و عملیات صفحه یادآورهای یک مورد بده‌بستون.
- *
- * ترتیب کارها برای حفظ یکپارچگی: اول اعلان‌ها در سیستم‌عامل زمان‌بندی می‌شوند،
- * بعد ردیف پایگاه داده ثبت می‌شود و در پایان اعلان‌های قدیمی لغو می‌شوند.
- * اگر هر مرحله شکست بخورد، اثرهای مراحل قبلی برگردانده می‌شوند.
  */
 export function useLoanReminders(loan: Loan | null) {
   const { toJalali } = useShamsiDate();
@@ -115,127 +92,29 @@ export function useLoanReminders(loan: Loan | null) {
   }, []);
 
   const saveReminder = useCallback(async (): Promise<ReminderSaveResult> => {
-    if (!loan) return "error";
-
-    if (!isLoanReminderNotificationsSupported()) {
-      toast.error(
-        "در این نسخه از برنامه امکان ثبت یادآور نیست؛ نسخه نصب‌شده اپ روی گوشی را اجرا کنید.",
-      );
-      return "unsupported";
-    }
-
-    if (saving) return "error";
-
-    if (mode === "monthly" && (dayOfMonth < 1 || dayOfMonth > 31)) {
-      toast.warning("روز ماه را انتخاب کنید.");
-      return "invalid";
-    }
-
-    if (mode === "weekly" && (dayOfWeek < 1 || dayOfWeek > 7)) {
-      toast.warning("روز هفته را انتخاب کنید.");
-      return "invalid";
-    }
-
-    const onceDate =
-      mode === "once" ? toGregorianDateString(onceJalaliDate) : null;
-
-    if (
-      mode === "once" &&
-      (!onceDate || getOnceReminderDateTime(onceDate).getTime() <= Date.now())
-    ) {
-      toast.warning("زمان این یادآور گذشته است؛ روز دیگری انتخاب کنید.");
-      return "invalid";
-    }
+    if (!loan || saving) return "error";
 
     setSaving(true);
-
     try {
-      if (!(await ensureLoanReminderPermission())) {
-        toast.error("برای دریافت یادآور باید اعلان‌های پارا فعال باشند.");
-        return "permission";
-      }
-
-      const target = {
-        id: loan.id,
-        source: loan.source,
-        type: loan.type,
-        amount: loan.amount,
-        paid_amount: loan.paid_amount,
-      };
-
-      const input: LoanReminderInput = {
-        mode,
-        onceDate,
-        dayOfMonth: mode === "monthly" ? dayOfMonth : null,
-        dayOfWeek: mode === "weekly" ? dayOfWeek : null,
-      };
-
-      const schedule = {
-        mode,
-        once_date: onceDate,
-        day_of_month: input.dayOfMonth ?? null,
-        day_of_week: input.dayOfWeek ?? null,
-      };
-
-      if (editingReminder) {
-        const previousIds = parseLoanReminderNotificationIds(
-          editingReminder.notification_ids,
-        );
-
-        const newIds = await scheduleLoanReminderNotifications(target, {
-          id: editingReminder.id,
-          ...schedule,
-        });
-
-        try {
-          await updateLoanReminder(editingReminder.id, {
-            ...input,
-            notificationIds: newIds,
-          });
-        } catch (error) {
-          // زمان‌بندی قبلی برگردانده می‌شود تا اعلان‌ها با پایگاه داده هم‌خوان بمانند.
-          await cancelLoanReminderNotifications(newIds);
-          try {
-            await scheduleLoanReminderNotifications(target, editingReminder);
-          } catch (restoreError) {
-            console.warn("[LoanReminders] restore failed:", restoreError);
-          }
-          throw error;
-        }
-
-        await cancelLoanReminderNotifications(
-          previousIds.filter((identifier) => !newIds.includes(identifier)),
-        );
-      } else {
-        // ردیف اول ثبت می‌شود تا شناسه یکتای اعلان‌های این یادآور مشخص باشد.
-        const reminderId = await addLoanReminder(loan.id, input);
-        let newIds: string[] = [];
-
-        try {
-          newIds = await scheduleLoanReminderNotifications(target, {
-            id: reminderId,
-            ...schedule,
-          });
-          await setLoanReminderNotificationIds(reminderId, newIds);
-        } catch (error) {
-          await cancelLoanReminderNotifications(newIds);
-          await deleteLoanReminder(reminderId);
-          throw error;
-        }
-      }
-
-      await loadReminders();
-      setIsFormOpen(false);
-      setEditingReminder(null);
-      toast.success(
-        editingReminder ? "یادآور ویرایش شد." : "یادآور با موفقیت ثبت شد.",
+      const result = await persistLoanReminder(
+        {
+          id: loan.id,
+          source: loan.source,
+          type: loan.type,
+          amount: loan.amount,
+          paid_amount: loan.paid_amount,
+        },
+        { mode, dayOfMonth, dayOfWeek, onceJalaliDate },
+        editingReminder,
       );
 
-      return "saved";
-    } catch (error) {
-      console.error("[LoanReminders] ❌ save error:", error);
-      toast.error("ثبت یادآور انجام نشد.");
-      return "error";
+      if (result === "saved") {
+        await loadReminders();
+        setIsFormOpen(false);
+        setEditingReminder(null);
+      }
+
+      return result;
     } finally {
       setSaving(false);
     }
@@ -253,19 +132,12 @@ export function useLoanReminders(loan: Loan | null) {
   const removeReminder = useCallback(
     async (reminder: LoanReminder): Promise<boolean> => {
       setSaving(true);
-
       try {
-        await cancelLoanReminderNotifications(
-          parseLoanReminderNotificationIds(reminder.notification_ids),
-        );
-        await deleteLoanReminder(reminder.id);
-        await loadReminders();
-        toast.success("یادآور حذف شد.");
-        return true;
-      } catch (error) {
-        console.error("[LoanReminders] ❌ delete error:", error);
-        toast.error("حذف یادآور انجام نشد.");
-        return false;
+        const deleted = await deleteLoanReminderRecord(reminder);
+        if (deleted) {
+          await loadReminders();
+        }
+        return deleted;
       } finally {
         setSaving(false);
       }

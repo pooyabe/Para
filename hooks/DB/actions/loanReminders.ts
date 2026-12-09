@@ -25,12 +25,17 @@ export interface LoanReminderInput {
   notificationIds?: string[];
 }
 
-/** یادآور همراه با اطلاعات موردی که به آن تعلق دارد (برای ساخت متن اعلان). */
+/** یادآور همراه با اطلاعات موردی که به آن تعلق دارد (برای ساخت متن اعلان و فهرست یادآورها). */
 export interface LoanReminderWithLoan extends LoanReminder {
   loan_source: string;
   loan_type: "receivable" | "payable";
   loan_amount: number;
   loan_paid_amount: number;
+  loan_is_settled: number;
+  loan_description: string | null;
+  loan_start_date: string;
+  loan_end_date: string;
+  loan_create_date: string;
 }
 
 /**
@@ -79,7 +84,7 @@ export async function getLoanReminderCounts(): Promise<Record<number, number>> {
   return counts;
 }
 
-/** همه یادآورها همراه با اطلاعات مورد مربوطه، برای بازسازی زمان‌بندی‌ها. */
+/** همه یادآورها همراه با اطلاعات مورد مربوطه، برای بازسازی زمان‌بندی‌ها و نمایش فهرست. */
 export async function getLoanRemindersWithLoan(): Promise<
   LoanReminderWithLoan[]
 > {
@@ -91,7 +96,12 @@ export async function getLoanRemindersWithLoan(): Promise<
       l.source AS loan_source,
       l.type AS loan_type,
       l.amount AS loan_amount,
-      COALESCE(l.paid_amount, 0) AS loan_paid_amount
+      COALESCE(l.paid_amount, 0) AS loan_paid_amount,
+      COALESCE(l.is_settled, 0) AS loan_is_settled,
+      l.description AS loan_description,
+      l.start_date AS loan_start_date,
+      l.end_date AS loan_end_date,
+      l.create_date AS loan_create_date
     FROM loan_reminders r
     INNER JOIN loans l ON l.id = r.loan_id
     ORDER BY r.id ASC

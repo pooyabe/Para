@@ -1,13 +1,12 @@
 import {
-  Date,
   Div,
   IconSymbol,
   Mother,
-  Radio,
   SButton,
   Spacer,
   Span,
 } from "@/components/Elements";
+import { LoanReminderForm } from "@/components/pageParts/LoanReminderForm";
 import { Colors } from "@/constants/Colors";
 import { useLoanReminders } from "@/hooks/BackEnd/Pages/useLoanReminders";
 import { isLoanReminderNotificationsSupported } from "@/hooks/BackEnd/loanReminders/reminderNotifications";
@@ -15,50 +14,13 @@ import {
   describeLoanReminder,
   isOneTimeReminderPassed,
   MODE_LABELS,
-  MONTH_DAY_OPTIONS,
   REMINDER_TIME_LABEL,
-  WEEKDAY_OPTIONS,
 } from "@/hooks/BackEnd/loanReminders/reminderTime";
 import type { Loan } from "@/hooks/DB/actions/getLoans";
-import type { LoanReminderMode } from "@/hooks/DB/actions/loanReminders";
 import { useColorScheme } from "@/hooks/useColorScheme";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { Alert, ScrollView, StyleSheet, TouchableOpacity } from "react-native";
-
-const MODE_ORDER: LoanReminderMode[] = ["monthly", "weekly", "once"];
-
-type ChipProps = {
-  label: string;
-  selected: boolean;
-  color: string;
-  onPress: () => void;
-};
-
-function Chip({ label, selected, color, onPress }: ChipProps) {
-  const colors = Colors[useColorScheme()];
-
-  return (
-    <TouchableOpacity
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={[
-        styles.chip,
-        selected
-          ? { backgroundColor: color, borderColor: color }
-          : { backgroundColor: "transparent", borderColor: colors.border },
-      ]}
-    >
-      <Span
-        type="default"
-        style={[styles.chipText, selected ? { color: colors.background } : {}]}
-      >
-        {label}
-      </Span>
-    </TouchableOpacity>
-  );
-}
 
 /**
  * یادآورهای یک مورد بده‌بستون.
@@ -297,111 +259,20 @@ export default function LoanRemindersPage() {
         <Spacer height={15} />
 
         {isFormOpen ? (
-          <Div style={[styles.formCard, { backgroundColor: colors.card }]}>
-            <Span type="defaultMedium" style={styles.formTitle}>
-              {editingReminder ? "ویرایش یادآور" : "یادآور جدید"}
-            </Span>
-
-            <Spacer height={10} />
-
-            <Radio
-              Items={MODE_ORDER.map((item) => MODE_LABELS[item])}
-              selectedIndex={MODE_ORDER.indexOf(mode)}
-              onChangeValueWithIndex={(value, index) => {
-                const nextMode = MODE_ORDER[index];
-                if (nextMode) setMode(nextMode);
-              }}
-            />
-
-            <Spacer height={20} />
-
-            {mode === "monthly" && (
-              <>
-                <Span type="subtitle" style={{ color: colors.muted }}>
-                  روز ماه (شمسی)
-                </Span>
-                <Spacer height={8} />
-                <Div style={styles.chipGrid}>
-                  {MONTH_DAY_OPTIONS.map((option) => (
-                    <Chip
-                      key={option.value}
-                      label={option.label}
-                      selected={dayOfMonth === option.value}
-                      color={colors.theLightBlue}
-                      onPress={() => setDayOfMonth(option.value)}
-                    />
-                  ))}
-                </Div>
-                <Spacer height={8} />
-                <Span type="subtitle" style={{ color: colors.muted }}>
-                  حواست باشه همه‌ی ماه‌ها ۳۱ روزه نیستن!
-                </Span>
-              </>
-            )}
-
-            {mode === "weekly" && (
-              <>
-                <Span type="subtitle" style={{ color: colors.muted }}>
-                  روز هفته
-                </Span>
-                <Spacer height={8} />
-                <Div style={styles.chipGrid}>
-                  {WEEKDAY_OPTIONS.map((option) => (
-                    <Chip
-                      key={option.value}
-                      label={option.label}
-                      selected={dayOfWeek === option.value}
-                      color={colors.theLightBlue}
-                      onPress={() => setDayOfWeek(option.value)}
-                    />
-                  ))}
-                </Div>
-              </>
-            )}
-
-            {mode === "once" && (
-              <>
-                <Span type="subtitle" style={{ color: colors.muted }}>
-                  تاریخ یادآوری
-                </Span>
-                <Spacer height={8} />
-                <Date
-                  SelectedDate={onceJalaliDate}
-                  onDateChange={(date: string) => {
-                    setOnceJalaliDate(date);
-                  }}
-                  style={{}}
-                />
-              </>
-            )}
-
-            <Spacer height={14} />
-
-            <Span type="subtitle" style={{ color: colors.muted }}>
-              ساعت {REMINDER_TIME_LABEL} یادت میندازم.
-            </Span>
-
-            <Spacer height={20} />
-
-            <SButton
-              text={saving ? "در حال ذخیره..." : "ذخیره یادآور"}
-              onPress={saveReminder}
-              disabled={saving}
-            />
-
-            <Spacer height={10} />
-
-            <SButton
-              text="انصراف"
-              onPress={closeForm}
-              disabled={saving}
-              style={{
-                backgroundColor: "transparent",
-                borderWidth: 1.5,
-                height: 50,
-              }}
-            />
-          </Div>
+          <LoanReminderForm
+            title={editingReminder ? "ویرایش یادآور" : "یادآور جدید"}
+            mode={mode}
+            onModeChange={setMode}
+            dayOfMonth={dayOfMonth}
+            onDayOfMonthChange={setDayOfMonth}
+            dayOfWeek={dayOfWeek}
+            onDayOfWeekChange={setDayOfWeek}
+            onceJalaliDate={onceJalaliDate}
+            onOnceJalaliDateChange={setOnceJalaliDate}
+            saving={saving}
+            onSave={saveReminder}
+            onCancel={closeForm}
+          />
         ) : (
           <SButton text="افزودن یادآور" onPress={openCreateForm} />
         )}
@@ -483,29 +354,6 @@ const styles = StyleSheet.create({
   reminderActions: {
     flexDirection: "row",
     columnGap: 14,
-  },
-  chipGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  chip: {
-    minWidth: 44,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    alignItems: "center",
-  },
-  chipText: {
-    fontSize: 13,
-  },
-  formCard: {
-    borderRadius: 15,
-    padding: 16,
-  },
-  formTitle: {
-    fontSize: 16,
   },
   loadingContainer: {
     alignItems: "center",
