@@ -71,15 +71,15 @@ export default function SettingsPage() {
           <Spacer height={20} />
 
           <Div style={styles.pageHeader}>
-            <Span type="title" style={styles.pageTitle}>
-              تنظیمات
-            </Span>
             <IconSymbol
               type="Ionicons"
               name="settings-outline"
               size={26}
               color={colors.tint}
             />
+            <Span type="title" style={styles.pageTitle}>
+              تنظیمات
+            </Span>
           </Div>
 
           <Spacer height={24} />
